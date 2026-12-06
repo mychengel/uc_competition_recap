@@ -158,8 +158,19 @@ start_or_restart_pm2() {
 write_nginx_config() {
   [ -z "$DOMAIN" ] && die "--domain wajib diisi untuk menulis config Nginx (atau pakai --no-nginx)"
 
-  local conf_path="/etc/nginx/sites-available/${APP_NAME}"
-  log "Menulis config Nginx untuk $DOMAIN -> localhost:$PORT"
+  # /etc/nginx/conf.d/*.conf is included by stock nginx.conf on both the
+  # Debian/Ubuntu nginx package AND the upstream nginx.org package (which
+  # some VPS panels/LEMP installers ship instead) — unlike sites-available/
+  # sites-enabled, which only the Debian package wires up. Writing here
+  # avoids silently inert configs on hosts that don't use that convention.
+  mkdir -p /etc/nginx/conf.d
+  local conf_path="/etc/nginx/conf.d/${APP_NAME}.conf"
+
+  # Clean up a config this script may have left under the older
+  # sites-available/sites-enabled layout in a previous run.
+  rm -f "/etc/nginx/sites-enabled/${APP_NAME}" "/etc/nginx/sites-available/${APP_NAME}"
+
+  log "Menulis config Nginx untuk $DOMAIN -> localhost:$PORT ($conf_path)"
   cat > "$conf_path" <<EOF
 server {
     listen 80;
@@ -179,13 +190,25 @@ server {
     }
 }
 EOF
-  ln -sf "$conf_path" "/etc/nginx/sites-enabled/${APP_NAME}"
   nginx -t
   systemctl reload nginx
+
+  if ! nginx -T 2>/dev/null | grep -q "server_name ${DOMAIN};"; then
+    warn "Nginx tidak memuat config ini (cek 'include' di /etc/nginx/nginx.conf)."
+    warn "Config tertulis di $conf_path, tapi belum aktif — periksa manual sebelum lanjut ke SSL."
+  fi
 }
 
 request_ssl() {
   [ -z "$DOMAIN" ] && { warn "Tidak ada --domain, lewati Let's Encrypt"; return; }
+
+  if [ -d "/etc/letsencrypt/live/${DOMAIN}" ]; then
+    log "Sertifikat untuk $DOMAIN sudah ada, memasangnya ke Nginx (tanpa minta sertifikat baru)"
+    certbot install --cert-name "$DOMAIN" --nginx --non-interactive || \
+      warn "Gagal memasang sertifikat yang sudah ada — jalankan manual: certbot install --cert-name $DOMAIN"
+    return
+  fi
+
   log "Meminta sertifikat SSL untuk $DOMAIN"
   certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos -m "admin@${DOMAIN#*.}" --redirect || \
     warn "Certbot gagal — pastikan DNS domain sudah mengarah ke IP VPS ini, lalu jalankan manual: certbot --nginx -d $DOMAIN"
