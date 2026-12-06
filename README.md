@@ -28,6 +28,17 @@ npm start        # menjalankan server Express yang juga menyajikan hasil build c
 
 Server berjalan di `http://localhost:4000` (dapat diubah lewat env `PORT`).
 
+## Deploy ke VPS (domain sendiri)
+
+```bash
+sudo ./deploy.sh setup --domain prestasi.namadomain.com   # sekali di awal
+sudo ./deploy.sh update                                    # setiap ada perubahan baru
+```
+
+Script ini otomatis memasang Node.js, PM2, Nginx, dan sertifikat SSL (Let's Encrypt), lalu
+menjalankan server agar selalu aktif (auto-restart & auto-start saat reboot). Lihat
+`./deploy.sh --help` untuk opsi lengkap (port custom, kode autentikasi, lewati Nginx/SSL, dst).
+
 ## Autentikasi pembuatan report
 
 Pembuatan report baru memerlukan kode autentikasi (default: `SAUCKEREN`, dapat diubah
