@@ -31,8 +31,8 @@ Server berjalan di `http://localhost:4000` (dapat diubah lewat env `PORT`).
 ## Deploy ke VPS (domain sendiri)
 
 ```bash
-sudo ./deploy.sh setup --domain prestasi.namadomain.com   # sekali di awal
-sudo ./deploy.sh update                                    # setiap ada perubahan baru
+sudo ./deploy.sh setup --domain uccomp.mychaelengeldcs.cloud   # sekali di awal
+sudo ./deploy.sh update                                        # setiap ada perubahan baru
 ```
 
 Script ini otomatis memasang Node.js, PM2, Nginx, dan sertifikat SSL (Let's Encrypt), lalu

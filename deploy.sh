@@ -3,7 +3,7 @@
 # deploy.sh — set up or update the uc_competition_recap dashboard on a VPS.
 #
 # Usage:
-#   sudo ./deploy.sh setup  --domain prestasi.namadomain.com [options]
+#   sudo ./deploy.sh setup  --domain uccomp.mychaelengeldcs.cloud [options]
 #   sudo ./deploy.sh update [options]
 #
 # "setup" (run once, first time):
@@ -27,8 +27,8 @@
 #   -h, --help            Show this help and exit
 #
 # Examples:
-#   sudo ./deploy.sh setup --domain prestasi.namadomain.com
-#   sudo ./deploy.sh setup --domain prestasi.namadomain.com --auth-code "RAHASIA123" --no-ssl
+#   sudo ./deploy.sh setup --domain uccomp.mychaelengeldcs.cloud
+#   sudo ./deploy.sh setup --domain uccomp.mychaelengeldcs.cloud --auth-code "RAHASIA123" --no-ssl
 #   sudo ./deploy.sh update
 
 set -euo pipefail
