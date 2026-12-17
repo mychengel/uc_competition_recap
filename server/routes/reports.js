@@ -6,6 +6,8 @@ import {
   DATA_DIR,
   readReports,
   appendReport,
+  patchReport,
+  removeReport,
 } from '../utils/dataStore.js';
 import { parseAchievementWorkbook } from '../utils/xlsxParser.js';
 import { uniqueReportId } from '../utils/id.js';
@@ -34,16 +36,29 @@ const uploadFields = upload.fields(OFFSET_FIELD.map((name) => ({ name, maxCount:
 
 const router = Router();
 
+async function loadReportRows(report) {
+  const rows = [];
+  for (const file of report.files) {
+    const filePath = path.join(DATA_DIR, file.filename);
+    const { rows: fileRows } = await parseAchievementWorkbook(filePath);
+    for (const row of fileRows) {
+      rows.push({ ...row, _year: file.label, _yearRange: file.academicYearLabel });
+    }
+  }
+  return rows;
+}
+
 router.get('/reports', async (req, res, next) => {
   try {
     const reports = await readReports();
     const summaries = reports
-      .map(({ id, title, scopeType, createdAt, academicYearBase, files }) => ({
+      .map(({ id, title, scopeType, createdAt, academicYearBase, files, includeInDashboard }) => ({
         id,
         title,
         scopeType,
         createdAt,
         academicYearBase,
+        includeInDashboard: Boolean(includeInDashboard),
         files: files.map(({ label, academicYearLabel: ay, filename, url, rowCount }) => ({
           label,
           academicYearLabel: ay,
@@ -65,19 +80,11 @@ router.get('/reports/:id', async (req, res, next) => {
     const report = reports.find((r) => r.id === req.params.id);
     if (!report) return res.status(404).json({ error: 'Report tidak ditemukan' });
 
-    const rows = [];
-    for (const file of report.files) {
-      const filePath = path.join(DATA_DIR, file.filename);
-      try {
-        const { rows: fileRows } = await parseAchievementWorkbook(filePath);
-        for (const row of fileRows) {
-          rows.push({ ...row, _year: file.label, _yearRange: file.academicYearLabel });
-        }
-      } catch (err) {
-        return res.status(500).json({
-          error: `Gagal membaca file ${file.filename}: ${err.message}`,
-        });
-      }
+    let rows;
+    try {
+      rows = await loadReportRows(report);
+    } catch (err) {
+      return res.status(500).json({ error: `Gagal membaca file report: ${err.message}` });
     }
 
     res.json({ report, rows });
@@ -158,6 +165,7 @@ router.post('/reports', (req, res, next) => {
         scopeType,
         createdAt: new Date().toISOString(),
         academicYearBase: baseYear,
+        includeInDashboard: false,
         files,
       };
 
@@ -167,6 +175,82 @@ router.post('/reports', (req, res, next) => {
       next(err);
     }
   });
+});
+
+router.post('/auth/verify-code', (req, res) => {
+  const { code } = req.body || {};
+  if (code === AUTH_CODE) return res.json({ ok: true });
+  res.status(403).json({ error: 'Kode autentikasi salah' });
+});
+
+router.patch('/reports/:id', async (req, res, next) => {
+  try {
+    const { authCode, includeInDashboard } = req.body || {};
+    if (authCode !== AUTH_CODE) {
+      return res.status(403).json({ error: 'Kode autentikasi salah' });
+    }
+    if (typeof includeInDashboard !== 'boolean') {
+      return res.status(400).json({ error: 'includeInDashboard harus boolean' });
+    }
+    const updated = await patchReport(req.params.id, { includeInDashboard });
+    if (!updated) return res.status(404).json({ error: 'Report tidak ditemukan' });
+    res.json({ report: updated });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/reports/:id', async (req, res, next) => {
+  try {
+    const { authCode } = req.body || {};
+    if (authCode !== AUTH_CODE) {
+      return res.status(403).json({ error: 'Kode autentikasi salah' });
+    }
+    const removed = await removeReport(req.params.id);
+    if (!removed) return res.status(404).json({ error: 'Report tidak ditemukan' });
+    await Promise.all(
+      removed.files.map((file) =>
+        fs.unlink(path.join(DATA_DIR, file.filename)).catch(() => {})
+      )
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/dashboard-report', async (req, res, next) => {
+  try {
+    const reports = await readReports();
+    const included = reports.filter((r) => r.includeInDashboard);
+
+    const rows = [];
+    for (const report of included) {
+      try {
+        const reportRows = await loadReportRows(report);
+        for (const row of reportRows) {
+          rows.push({ ...row, _reportId: report.id, _reportTitle: report.title });
+        }
+      } catch (err) {
+        return res.status(500).json({
+          error: `Gagal membaca file dari report "${report.title}": ${err.message}`,
+        });
+      }
+    }
+
+    res.json({
+      reports: included.map(({ id, title, scopeType, createdAt, files }) => ({
+        id,
+        title,
+        scopeType,
+        createdAt,
+        files: files.map(({ label, academicYearLabel }) => ({ label, academicYearLabel })),
+      })),
+      rows,
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 export default router;

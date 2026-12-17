@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import ScopeCards from '../components/NewReport/ScopeCards.jsx';
 import FileDropzone from '../components/NewReport/FileDropzone.jsx';
-import AuthCodeModal from '../components/NewReport/AuthCodeModal.jsx';
+import AuthCodeModal from '../components/AuthCodeModal.jsx';
 import { SCOPE_DEFS, OFFSET_LABEL, OFFSET_FIELD } from '../lib/scopes.js';
 import { baseAcademicYear, labelForOffset } from '../lib/academicYear.js';
 import { createReport, extractErrorMessage } from '../api/client.js';
@@ -144,6 +144,9 @@ export default function NewReportPage() {
         error={authError}
         onCancel={() => !submitting && setAuthOpen(false)}
         onSubmit={handleConfirmAuth}
+        description="Masukkan kode autentikasi untuk mengonfirmasi pembuatan report baru."
+        submitLabel="Buat"
+        submittingLabel="Membuat…"
       />
     </div>
   );

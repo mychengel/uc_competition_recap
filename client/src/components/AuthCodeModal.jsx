@@ -1,7 +1,17 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
-export default function AuthCodeModal({ open, submitting, error, onCancel, onSubmit }) {
+export default function AuthCodeModal({
+  open,
+  submitting,
+  error,
+  onCancel,
+  onSubmit,
+  title = 'Kode Autentikasi',
+  description = 'Masukkan kode autentikasi untuk melanjutkan.',
+  submitLabel = 'Lanjut',
+  submittingLabel = 'Memeriksa…',
+}) {
   const [code, setCode] = useState('');
 
   if (!open) return null;
@@ -29,10 +39,8 @@ export default function AuthCodeModal({ open, submitting, error, onCancel, onSub
               <path d="M10 9.5v3M10 7.2h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
           </div>
-          <h3 className="text-lg font-bold text-[var(--text-primary)]">Kode Autentikasi</h3>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Masukkan kode autentikasi untuk mengonfirmasi pembuatan report baru.
-          </p>
+          <h3 className="text-lg font-bold text-[var(--text-primary)]">{title}</h3>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">{description}</p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -61,7 +69,7 @@ export default function AuthCodeModal({ open, submitting, error, onCancel, onSub
                 disabled={submitting || !code}
                 className="flex-1 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {submitting ? 'Membuat…' : 'Buat'}
+                {submitting ? submittingLabel : submitLabel}
               </button>
             </div>
           </form>

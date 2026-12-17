@@ -40,6 +40,22 @@ export default function NavBar() {
 
         <nav className="flex items-center gap-2">
           <NavLink
+            to="/dashboard-report"
+            className={({ isActive }) =>
+              `${linkBase} ${
+                isActive
+                  ? 'bg-brand-500 text-white shadow-sm shadow-brand-500/30'
+                  : 'bg-ink-100 text-ink-700 hover:bg-ink-200'
+              }`
+            }
+          >
+            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+              <path d="M4 16V9M10 16V4M16 16v-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="hidden sm:inline">Dashboard Report</span>
+            <span className="sm:hidden">Dashboard</span>
+          </NavLink>
+          <NavLink
             to="/new"
             className={({ isActive }) =>
               `${linkBase} ${

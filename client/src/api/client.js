@@ -26,6 +26,25 @@ export async function createReport({ title, scopeType, authCode, filesByField })
   return data;
 }
 
+export async function verifyAuthCode(code) {
+  await api.post('/auth/verify-code', { code });
+}
+
+export async function setReportIncluded(id, includeInDashboard, authCode) {
+  const { data } = await api.patch(`/reports/${id}`, { includeInDashboard, authCode });
+  return data;
+}
+
+export async function deleteReport(id, authCode) {
+  const { data } = await api.delete(`/reports/${id}`, { data: { authCode } });
+  return data;
+}
+
+export async function fetchDashboardReport() {
+  const { data } = await api.get('/dashboard-report');
+  return data;
+}
+
 export function extractErrorMessage(err) {
   return err?.response?.data?.error || err?.message || 'Terjadi kesalahan tak terduga';
 }
