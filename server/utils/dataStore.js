@@ -35,3 +35,25 @@ export async function appendReport(report) {
   await writeReports(reports);
   return reports;
 }
+
+/** Applies `patch` (plain object, shallow-merged) to the report with this id.
+ *  Returns the updated report, or null if no report with that id exists. */
+export async function patchReport(id, patch) {
+  const reports = await readReports();
+  const index = reports.findIndex((r) => r.id === id);
+  if (index === -1) return null;
+  reports[index] = { ...reports[index], ...patch };
+  await writeReports(reports);
+  return reports[index];
+}
+
+/** Removes the report with this id. Returns the removed report, or null if
+ *  no report with that id existed. */
+export async function removeReport(id) {
+  const reports = await readReports();
+  const index = reports.findIndex((r) => r.id === id);
+  if (index === -1) return null;
+  const [removed] = reports.splice(index, 1);
+  await writeReports(reports);
+  return removed;
+}

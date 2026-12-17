@@ -42,7 +42,17 @@ menjalankan server agar selalu aktif (auto-restart & auto-start saat reboot). Li
 ## Autentikasi pembuatan report
 
 Pembuatan report baru memerlukan kode autentikasi (default: `SAUCKEREN`, dapat diubah
-lewat env `REPORT_AUTH_CODE` di server).
+lewat env `REPORT_AUTH_CODE` di server). Kode yang sama juga dipakai untuk Mode Admin di
+Histori Report (mencentang report yang tampil di menu Dashboard Report, dan menghapus
+report).
+
+## Dashboard Report & Histori Report
+
+- **Histori Report**: daftar semua report yang pernah dibuat. Mode Admin (perlu kode
+  autentikasi) menampilkan checkbox untuk memilih report mana yang digabung ke Dashboard
+  Report, serta tombol hapus permanen (menghapus entri + file .xlsx-nya).
+- **Dashboard Report**: menu terpisah yang otomatis menggabungkan data dari seluruh report
+  yang dicentang di Histori Report, lalu menampilkannya sebagai satu dashboard analitik.
 
 ## Format data Excel
 
